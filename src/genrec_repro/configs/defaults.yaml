@@ -1,0 +1,80 @@
+# Shared defaults = official LETTER scripts. Every value below is cited in HPARAMS.md.
+envs:
+  letter: /home/hklee/ETC/research_failure_probe/.venv-letter/bin/python          # RQ-VAE, embeddings, SASRec
+  letter_rec: .venv-tiger/bin/python   # LETTER-TIGER: transformers 4.37.2 + accelerate 0.26.1 (scripts/make_env_tiger.sh)
+data_root: data
+work_root: work
+runs_root: runs
+gpus: "0"
+
+prepare:
+  backend: released_letter          # released_letter | standard | synthetic | amazon | pkg.mod:function
+
+text_emb:
+  backend: llama                    # llama (official routine) | sentence_t5 | random | provided | none
+  model_path: /home/hklee/.cache/huggingface/hub/models--huggyllama--llama-7b/snapshots/4782ad278652c7c71b72204d462d6d01eaaf7549
+  plm_name: llama
+  fields: [title, description]      # official preprocess_text(); configurable for later experiments
+  max_sent_len: 2048                # amazon_text_emb.py default
+  dtype: float16
+
+cf_emb:
+  backend: provided                 # provided | sasrec_pmixer | zeros | none
+  dim: 32                           # paper: 32-d SASRec embedding; must equal tokenizer e_dim
+  sasrec:                           # pmixer main.py (pinned 29b9922) defaults except hidden_units=dim, device=cuda
+    seed: 0
+    batch_size: 128
+    lr: 0.001
+    maxlen: 50
+    num_blocks: 2
+    num_epochs: 201
+    num_heads: 1
+    dropout_rate: 0.5
+    l2_emb: 0.0
+
+tokenizer:
+  backend: rqvae_official           # rqvae_official | none | pkg.mod:function (writes index.json)
+  preset: letter                    # tiger | letter | letter_sh  (alpha/beta, see genrec/steps.py)
+  checkpoint: final                 # final (epoch_{epochs-1}) | best_collision | <file name>
+  resume: true
+  args:                             # passed verbatim to RQ-VAE/main.py (= its defaults / train_tokenizer.sh)
+    lr: 0.001
+    epochs: 20000
+    batch_size: 1024
+    num_workers: 4
+    eval_step: 2000
+    learner: AdamW
+    weight_decay: 0.0001
+    e_dim: 32
+    num_emb_list: [256, 256, 256, 256]
+    sk_epsilons: [0.0, 0.0, 0.0, 0.003]
+    sk_iters: 50
+    layers: [2048, 1024, 512, 256, 128, 64]
+    quant_loss_weight: 1.0
+    n_clusters: 10
+  environ: {OMP_NUM_THREADS: 4, OPENBLAS_NUM_THREADS: 4, MKL_NUM_THREADS: 4}
+
+index:
+  backend: generate_indices         # generate_indices | released | from_tokenizer | provided
+  tag: letter                       # output <name>.index.<tag>.json (the released <name>.index.json is never touched)
+
+recommender:
+  backend: letter_tiger
+  seed: 42                          # finetune.py default; validation runs set 0/1/2
+  nproc: 2                          # run_train.sh: torchrun --nproc_per_node=2
+  master_port: auto
+  environ: {CUDA_LAUNCH_BLOCKING: 1, NCCL_P2P_DISABLE: 1, NCCL_IB_DISABLE: 1}  # run_train.sh; NCCL vars required by accelerate 0.26 on RTX 40xx
+  args:                             # run_train.sh (other finetune.py defaults apply)
+    per_device_batch_size: 256
+    learning_rate: 0.0005
+    epochs: 200
+    temperature: 1.0
+
+evaluate:
+  backend: letter_tiger
+  extra_report: true
+  seed: 42
+  args:                             # run_test.sh
+    test_batch_size: 32
+    num_beams: 20
+    test_prompt_ids: 0

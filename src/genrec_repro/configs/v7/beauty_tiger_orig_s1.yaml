@@ -1,0 +1,6 @@
+# V7 main run: (tokenizer seed, recommender seed) = (1, 1)  (PREREG sec. 6 item 9)
+base: beauty_tiger_orig_common.yaml
+run_name: v7_beauty_tiger_orig_s1
+tokenizer: {hparams: {seed: 1}}
+recommender: {seed: 1}
+gpus: "2"                       # GPU 2 (queue group g7_2, 2 jobs per GPU)

@@ -1,0 +1,56 @@
+{
+  "cfg": {
+    "backend": "tiger_orig",
+    "seed": 42,
+    "nproc": 2,
+    "master_port": "auto",
+    "environ": {
+      "CUDA_LAUNCH_BLOCKING": 0,
+      "NCCL_P2P_DISABLE": 1,
+      "NCCL_IB_DISABLE": 1,
+      "OMP_NUM_THREADS": 4,
+      "MKL_NUM_THREADS": 4,
+      "OPENBLAS_NUM_THREADS": 4
+    },
+    "args": {
+      "per_device_batch_size": 256,
+      "learning_rate": 0.0005,
+      "epochs": 200,
+      "temperature": 1.0
+    },
+    "env_name": "letter_rec",
+    "log_every": 1000,
+    "val_every": 10000,
+    "ckpt_every": 5000,
+    "speed": {
+      "adafactor_nosync": true
+    },
+    "selection": "final",
+    "hparams": {
+      "steps": 200000,
+      "batch_size": 256,
+      "lr": 0.01,
+      "warmup_steps": 10000,
+      "max_his_len": 20,
+      "user_tokens": false
+    },
+    "early_stop": {
+      "patience": 4
+    },
+    "val_schedule": [
+      [
+        40000,
+        2000
+      ],
+      [
+        null,
+        5000
+      ]
+    ]
+  },
+  "key": "f111e1139e3a",
+  "deps": {
+    "index": "84487e63124f"
+  },
+  "data": "ffc3fe668c15"
+}

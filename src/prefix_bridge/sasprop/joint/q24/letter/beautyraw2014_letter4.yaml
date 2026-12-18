@@ -1,0 +1,32 @@
+# q24 LETTER-TIGER 토크나이저(공식 4단계, preset letter: α=.02, β=1e-4, 다양성 손실 켬). 입력 = 기준 TIGER와 같은 sentence-T5 임베딩(base의 text_emb), CF = s[:-2] SASRec(pmixer).
+# 근거: q24/ext/EXT_REVIEW.md 1.5절, 지도 SUP_01 7번(조건부 승인). 논문(LLaMA 입력)과의 편차는 baseline_spec.md에 기록.
+base: /data2/home/hklee/ETC/genrec_repro/configs/v7/beauty_tiger_orig_common.yaml
+run_name: q24_letter4_beautyraw2014
+gpus: "1"
+cf_emb:
+  backend: sasrec_pmixer
+  dim: 32
+  sasrec: {seed: 0}
+tokenizer:
+  backend: rqvae_official
+  preset: letter
+  checkpoint: final
+  resume: true
+  args:
+    lr: 0.001
+    epochs: 20000
+    batch_size: 1024
+    num_workers: 4
+    eval_step: 2000
+    learner: AdamW
+    weight_decay: 0.0001
+    e_dim: 32
+    num_emb_list: [256, 256, 256, 256]
+    sk_epsilons: [0.0, 0.0, 0.0, 0.003]
+    sk_iters: 50
+    layers: [2048, 1024, 512, 256, 128, 64]
+    quant_loss_weight: 1.0
+    n_clusters: 10
+index: {backend: generate_indices, tag: q24_letter4}
+recommender: {backend: none}
+evaluate: {backend: none}

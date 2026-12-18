@@ -1,0 +1,5 @@
+# V7 cold-start smoke test
+base: smoke.yaml
+run_name: v7_smoke_cold
+tokenizer: {cold_start: {seed: 42, frac: 0.05}}
+index: {tag: v7_smoke_cold}

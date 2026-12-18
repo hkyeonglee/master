@@ -1,0 +1,12 @@
+# V7 smoke test (tiny budget, isolated work/runs roots; real BeautyRaw2014 data and embeddings)
+base: beauty_tiger_orig_common.yaml
+run_name: v7_smoke
+work_root: smoke/work_v7
+runs_root: smoke/runs
+tokenizer: {hparams: {epochs: 40, lr: 0.04}, log_every: 10, eval_every: 20, ckpt_every: 20, usage_gate: 0.0}
+recommender:
+  hparams: {steps: 600, warmup_steps: 100}
+  log_every: 100
+  val_every: 300
+  ckpt_every: 200
+  valid_subsample: 1000

@@ -1,0 +1,92 @@
+{
+ "LETTER_Toys_g42": {
+  "run": "letter4F2_g42",
+  "from": "letter4_g42",
+  "best_step_src": 34000,
+  "stop_step_src": 55000,
+  "src_ckpt_sha256": "546069e969df464f6e39ddbee13d5ec83de4370f532540c561ff80816d893d48",
+  "src_best_sha256": "cd4a09671b5d10a3a9e1c94d99f117294948069f8442d5cab653ec7b4d2ba924",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/ToysRaw2014/4_index/generate_indices-4b1eace09903/ToysRaw2014.index.q24_letter4.json",
+  "index_sha256": "c97410c642515ee29e339cb66d910ca43ed8e6c887a38debc6e6677217ee0467"
+ },
+ "LETTER_Toys_g43": {
+  "run": "letter4F2_g43",
+  "from": "letter4_g43",
+  "best_step_src": 45000,
+  "stop_step_src": 65000,
+  "src_ckpt_sha256": "462950a172249710821a70b6e7c28f7201809bc5f075adcb910d6ce856e441c5",
+  "src_best_sha256": "ce5d03b7153527d7c4e89a4a70d4d777938fae2bd36c5b435961c455d157ac29",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/ToysRaw2014/4_index/generate_indices-4b1eace09903/ToysRaw2014.index.q24_letter4.json",
+  "index_sha256": "c97410c642515ee29e339cb66d910ca43ed8e6c887a38debc6e6677217ee0467"
+ },
+ "LETTER_Toys_g44": {
+  "run": "letter4F2_g44",
+  "from": "letter4_g44",
+  "best_step_src": 45000,
+  "stop_step_src": 65000,
+  "src_ckpt_sha256": "7d47f73c5ee5f2a97f9ee081da8fa2e67ce2d61a1c9ec4ed899dfa6b21f4856e",
+  "src_best_sha256": "ef18a00e39241426f67e8e83361f29f51f1ac834a1bfbf9f48a0cbf7950f0303",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/ToysRaw2014/4_index/generate_indices-4b1eace09903/ToysRaw2014.index.q24_letter4.json",
+  "index_sha256": "c97410c642515ee29e339cb66d910ca43ed8e6c887a38debc6e6677217ee0467"
+ },
+ "LETTER_Beauty_g42": {
+  "run": "letter4F2_g42",
+  "from": "letter4_g42",
+  "best_step_src": 34000,
+  "stop_step_src": 55000,
+  "src_ckpt_sha256": "d9ac38af8929ccfb8248ad6e278f9735414da2d9169112352ade473d7636888e",
+  "src_best_sha256": "0639705be0e71f3331043492090534d0d57924e6b7949aa6ba1c5ee6781dc483",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/BeautyRaw2014/4_index/generate_indices-f2714d81b2c3/BeautyRaw2014.index.q24_letter4.json",
+  "index_sha256": "1d4156e8ba175b522e00d42cf8e2b16f271c7ff234e5707c8684321e8a35cd0d"
+ },
+ "LETTER_Beauty_g43": {
+  "run": "letter4F2_g43",
+  "from": "letter4_g43",
+  "best_step_src": 60000,
+  "stop_step_src": 80000,
+  "src_ckpt_sha256": "3f0ff584a17ebcc76979ab44d261859aac628896c3c2a65dbdaa9e19367068db",
+  "src_best_sha256": "489bde97920d22ef9ccbb016a6ef2a4ee0e1416bb3df33ddae645f4fada20bcf",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/BeautyRaw2014/4_index/generate_indices-f2714d81b2c3/BeautyRaw2014.index.q24_letter4.json",
+  "index_sha256": "1d4156e8ba175b522e00d42cf8e2b16f271c7ff234e5707c8684321e8a35cd0d"
+ },
+ "LETTER_Beauty_g44": {
+  "run": "letter4F2_g44",
+  "from": "letter4_g44",
+  "best_step_src": 32000,
+  "stop_step_src": 55000,
+  "src_ckpt_sha256": "ad8b4df48e33bdaf5f75f25023722c3ed42641f1f91ccc01552bb08119d9c38f",
+  "src_best_sha256": "80a3724e5500af81d04446acbe82d7e078b04b068a61499fa94395255a70369b",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/BeautyRaw2014/4_index/generate_indices-f2714d81b2c3/BeautyRaw2014.index.q24_letter4.json",
+  "index_sha256": "1d4156e8ba175b522e00d42cf8e2b16f271c7ff234e5707c8684321e8a35cd0d"
+ },
+ "LETTER_Sports_g42": {
+  "run": "letter4F2_g42",
+  "from": "letter4_g42",
+  "best_step_src": 45000,
+  "stop_step_src": 80000,
+  "src_ckpt_sha256": "9640971ab297eb7ac447b810c77da8a7df2533a9562cfae2ef398638c95be2d9",
+  "src_best_sha256": "38925816fb07d24e0bcbd137d16d217c89656155c5102a8a5d9f6e7e12b621f9",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/SportsRaw2014/4_index/generate_indices-52d7f7fb8c58/SportsRaw2014.index.q24_letter4.json",
+  "index_sha256": "5a6073156985c24a4dd43946fb3752e117704174430b60a63faed4fd91afb8eb"
+ },
+ "LETTER_Sports_g43": {
+  "run": "letter4F2_g43",
+  "from": "letter4_g43",
+  "best_step_src": 50000,
+  "stop_step_src": 85000,
+  "src_ckpt_sha256": "13aeebbc663b4fac99593bf2de6a23de91de120e58c158b989a9f806d89a67b1",
+  "src_best_sha256": "7a5ddd0c9567f458c49d810f03451cc3560fd0d9cbe850de76fc5acd71a15f29",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/SportsRaw2014/4_index/generate_indices-52d7f7fb8c58/SportsRaw2014.index.q24_letter4.json",
+  "index_sha256": "5a6073156985c24a4dd43946fb3752e117704174430b60a63faed4fd91afb8eb"
+ },
+ "LETTER_Sports_g44": {
+  "run": "letter4F2_g44",
+  "from": "letter4_g44",
+  "best_step_src": 50000,
+  "stop_step_src": 85000,
+  "src_ckpt_sha256": "4530b85fbee6f95294281a1fb3ba597e47e2ba03ac8d9b9bec8d3435637b356c",
+  "src_best_sha256": "5a53f9c42626c1d7956fab8c86e9b983874a3ae4246feaa1a4da639c78ff8759",
+  "index": "/data2/home/hklee/ETC/genrec_repro/work/SportsRaw2014/4_index/generate_indices-52d7f7fb8c58/SportsRaw2014.index.q24_letter4.json",
+  "index_sha256": "5a6073156985c24a4dd43946fb3752e117704174430b60a63faed4fd91afb8eb"
+ }
+}

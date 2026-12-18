@@ -1,0 +1,7 @@
+# V7 cold start (paper Sec. 4.3; PREREG sec. 4, 6, 7): unseen sampling seed 1, tokenizer seed 1, recommender seed 1
+base: beauty_tiger_orig_common.yaml
+run_name: v7_beauty_tiger_orig_cold_u1
+tokenizer: {hparams: {seed: 1}, cold_start: {seed: 1, frac: 0.05}}
+index: {tag: v7_tiger_orig_cold_u1}
+recommender: {seed: 1}
+gpus: "2"                       # GPU 2 (queue group g7_2, 2 jobs per GPU)

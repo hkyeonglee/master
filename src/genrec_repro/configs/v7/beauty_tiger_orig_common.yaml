@@ -1,0 +1,75 @@
+# V7: TIGER 원문(Rajput et al., NeurIPS 2023, arXiv 2305.05065) 방식 재현, Amazon 2014 Beauty.
+# 사전등록: analysis/tiger_orig/PREREG.md (가정 A1-A5). 편차·해석: analysis/tiger_orig/DEVIATIONS.md.
+# 0 원자료 -> s3rec 레시피(+price)  1 sentence-t5-base, 아이템당 문장 1개  2 없음
+# 3 tiger_orig RQ-VAE(768-512-256-128-32, 3x256, beta .25, 첫 배치 k-means, Adagrad .4, batch 1024, 20k epoch)
+#   + 충돌 번호 4번째 토큰  4 from_tokenizer  5 tiger_orig T5(사용자 토큰 2000, Adafactor, 200k step)
+# 6 tiger_orig 제약 빔 20 (주: 이력 미제외).
+base: ../defaults.yaml
+dataset: BeautyRaw2014
+gpus: "0"
+prepare:
+  backend: amazon
+  version: 2014
+  category: Beauty
+  recipe: s3rec
+  raw_dir: /home/hklee/ETC/conversational/data/raw/amazon2014
+  user_k: 5
+  item_k: 5
+  extra_fields: [price]
+text_emb:
+  backend: sentence_t5
+  model_path: /home/hklee/.cache/huggingface/hub/models--sentence-transformers--sentence-t5-base/snapshots/fc5d4628481afbbaaacd7af6bb07cf9d3865f781
+  # 원문 4절: title, price, brand, category로 문장 하나를 만든다. 템플릿(가정 A6)은
+  # genrec/backends/text_emb.py tiger_orig_sentence, 고정 내용은 analysis/tiger_orig/CHECKS.md.
+  sentence: tiger_orig
+  batch_size: 64
+cf_emb: {backend: none}
+tokenizer:
+  backend: tiger_orig               # genrec/backends/tiger_rqvae.py
+  preset: null
+  mode: fast                        # == reference DataLoader mode bitwise (tests/tiger_rqvae_equiv.py)
+  usage_gate: 0.8                   # PREREG sec. 6 item 6: every level >= 80% of 256 codes
+  log_every: 100
+  eval_every: 1000
+  ckpt_every: 1000
+  hparams:
+    seed: 42
+    layers: [512, 256, 128]         # paper Sec. 4
+    e_dim: 32
+    levels: 3
+    n_codes: 256
+    beta: 0.25
+    lr: 0.1                         # Adagrad. Paper 0.4 diverges/collapses here -> DEVIATIONS.md D3 (rule: largest
+    #                                 lr of {0.4,0.2,0.1,0.04,0.01} passing the usage gate; analysis/tiger_orig/rq_lr_probe)
+    reduction: sum                  # squared L2 norms as in the paper formula (D2)
+    residual: sg                    # r_{d+1} = r_d - sg[e_d] (D2)
+    input_norm: none                # Sentence-T5 output as is (already L2-normalised)
+    adagrad_init_acc: 0.1           # TF/Keras/optax default (DEVIATIONS.md D3)
+    adagrad_eps: 1.0e-7
+    batch_size: 1024
+    epochs: 20000
+  environ: {OMP_NUM_THREADS: 4, OPENBLAS_NUM_THREADS: 4, MKL_NUM_THREADS: 4}
+index: {backend: from_tokenizer, tag: v7_tiger_orig}
+recommender:
+  backend: tiger_orig               # genrec/backends/rec_tiger_orig.py
+  env_name: letter_rec
+  seed: 42
+  log_every: 1000
+  val_every: 10000                  # validation (loss, unconstrained/constrained beam 20) for logging + best_val
+  ckpt_every: 5000
+  speed: {adafactor_nosync: true}   # bitwise equal to HF _get_lr (tests/tiger_orig_adafactor_equiv.py)
+  selection: final                  # pre-registered primary (PREREG sec. 6 item 2); best_val = secondary
+  hparams:
+    steps: 200000
+    batch_size: 256
+    lr: 0.01
+    warmup_steps: 10000             # 0.01 for 10k steps, then 0.01*sqrt(10k/step)
+    max_his_len: 20
+  environ: {OMP_NUM_THREADS: 4, MKL_NUM_THREADS: 4, OPENBLAS_NUM_THREADS: 4, CUDA_LAUNCH_BLOCKING: 0}  # defaults.yaml sets 1 (LETTER run_train.sh); serialises launches only
+evaluate:
+  backend: tiger_orig               # genrec/backends/eval_tiger_orig.py
+  env_name: letter_rec
+  num_beams: 20
+  test_batch_size: 256
+  max_his_len: 20
+  environ: {OMP_NUM_THREADS: 4, MKL_NUM_THREADS: 4, OPENBLAS_NUM_THREADS: 4, CUDA_LAUNCH_BLOCKING: 0}  # defaults.yaml sets 1 (LETTER run_train.sh); serialises launches only

@@ -1,0 +1,6 @@
+ToysRaw2014 HP 42 /data2/home/hklee/ETC/prefix_bridge/sasprop/joint/q24/cases/ToysRaw2014/test/HP__F2__dsHPF2_g42__b20.json
+BeautyRaw2014 HP 42 /data2/home/hklee/ETC/prefix_bridge/sasprop/joint/q24/cases/BeautyRaw2014/test/HP__F2__dsHPF2_g42__b20.json
+BeautyRaw2014 HP 43 /data2/home/hklee/ETC/prefix_bridge/sasprop/joint/q24/cases/BeautyRaw2014/test/HP__F2__dsHPF2_g43__b20.json
+BeautyRaw2014 HP 44 /data2/home/hklee/ETC/prefix_bridge/sasprop/joint/q24/cases/BeautyRaw2014/test/HP__F2__dsHPF2_g44__b20.json
+SportsRaw2014 HP 42 /data2/home/hklee/ETC/prefix_bridge/sasprop/joint/q24/cases/SportsRaw2014/test/HP__F2__dsHPF2_g42__b20.json
+SportsRaw2014 HP 44 /data2/home/hklee/ETC/prefix_bridge/sasprop/joint/q24/cases/SportsRaw2014/test/HP__F2__dsHPF2_g44__b20.json

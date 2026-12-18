@@ -1,0 +1,60 @@
+#!/bin/bash
+# Cron supervisor (idempotent; run every 5 minutes, see README "장시간 실행").
+#   queue: supervisor/queue.txt, lines "GROUP CONFIG STEPS"  (# comments).  A line is
+#     done     when runs/<run_name>/DONE_steps_<STEPS> exists,
+#     running  when another process holds runs/<run_name>/_run.lock,
+#     given up after MAX_FAIL entries in runs/<run_name>/FAILED.
+#   GROUP limits concurrency (capacity from supervisor/capacity.txt "GROUP N", default 1), e.g. g01 = GPUs 0,1.
+#   Children are started with setsid nohup and with the lock fd 9 closed (9>&-), so a dying cron shell or a
+#   killed session never takes them down, and they never inherit the supervisor lock.
+ROOT=/home/hklee/ETC/genrec_repro
+PY=${GENREC_PY:-/home/hklee/ETC/research_failure_probe/.venv-letter/bin/python}   # orchestrator interpreter (needs pyyaml)
+Q=${1:-$ROOT/supervisor/queue.txt}
+MAX_FAIL=${MAX_FAIL:-3}
+TMAX=${TMAX:-88}
+mkdir -p $ROOT/logs
+exec 9>$ROOT/supervisor/supervisor.lock
+flock -n 9 || exit 0
+cd $ROOT
+log(){ echo "$(date '+%F %T') $*" >> $ROOT/logs/supervisor.log; }
+
+# GPU temperature logger (single instance, 60 s interval)
+if ! flock -n $ROOT/supervisor/gpu_temp.lock true 2>/dev/null; then :; else
+  setsid nohup $ROOT/scripts/gpu_temp_logger.sh >> /dev/null 2>&1 < /dev/null 9>&- &
+fi
+while read -r idx temp; do
+  [ -n "$temp" ] && [ "$temp" -ge "$TMAX" ] && log "WARNING gpu $idx temperature ${temp}C >= ${TMAX}C"
+done < <(nvidia-smi --query-gpu=index,temperature.gpu --format=csv,noheader,nounits 2>/dev/null | tr -d ',')
+
+declare -A CAP RUNNING
+[ -f $ROOT/supervisor/capacity.txt ] && while read -r g n; do [ -n "$g" ] && [ "${g:0:1}" != "#" ] && CAP[$g]=$n; done < $ROOT/supervisor/capacity.txt
+
+run_name(){ grep -m1 '^run_name:' "$1" | awk '{print $2}'; }
+is_running(){ [ -f "$1/_run.lock" ] && ! flock -n "$1/_run.lock" true 2>/dev/null; }
+
+# pass 1: count running per group
+while read -r G CFG STEPS; do
+  [ -z "$G" ] || [ "${G:0:1}" = "#" ] && continue
+  RD=$ROOT/runs/$(run_name $CFG)
+  is_running $RD && RUNNING[$G]=$(( ${RUNNING[$G]:-0} + 1 ))
+done < $Q
+# pass 2: launch in queue order while capacity allows
+while read -r G CFG STEPS; do
+  [ -z "$G" ] || [ "${G:0:1}" = "#" ] && continue
+  NAME=$(run_name $CFG); RD=$ROOT/runs/$NAME
+  [ -z "$NAME" ] && { log "no run_name in $CFG"; continue; }
+  [ -f "$RD/DONE_steps_$STEPS" ] && continue
+  is_running $RD && continue
+  NF=$( [ -f $RD/FAILED ] && wc -l < $RD/FAILED || echo 0 )
+  if [ "$NF" -ge "$MAX_FAIL" ]; then
+    [ -f $RD/GAVE_UP ] || { log "giving up $NAME after $NF failures (see $RD/FAILED)"; touch $RD/GAVE_UP; }
+    continue
+  fi
+  [ "${RUNNING[$G]:-0}" -ge "${CAP[$G]:-1}" ] && continue
+  $PY -m genrec.run --config $CFG --steps $STEPS --check-ready > /dev/null 2>&1 9>&- || continue   # upstream not done
+  mkdir -p $RD
+  setsid nohup $PY -m genrec.run --config $CFG --steps $STEPS --wait >> $ROOT/logs/run_$NAME.log 2>&1 < /dev/null 9>&- &
+  RUNNING[$G]=$(( ${RUNNING[$G]:-0} + 1 ))
+  log "launched $NAME steps $STEPS (group $G, pid $!)"
+  sleep 5
+done < $Q
