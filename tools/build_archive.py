@@ -17,6 +17,9 @@ G = {  # 역할 → prefix_bridge 기준 상대 경로
  "분석(관계 구간, 빈도, attention, 부록 표)": [f"{Q}/motiv/data_split_perf.py", f"{Q}/paper/f2_sparse_target.py", f"{Q}/paper/f2_layers.py", f"{Q}/paper/f2_hpg.py", f"{Q}/paper/p_f2_report.py", f"{Q}/params24.py",
                  f"{Q}/attn/attn24.py", f"{Q}/attn/attn24_f2.py", f"{Q}/attn/agg_attn_f2.py", f"{Q}/attn/run_f2.sh", f"{Q}/attn/cells_f2.txt"],
  "분석 산출(집계 json)": [f"{Q}/motiv/data_split_perf_{d}.json" for d in ("Beauty", "Toys", "Sports")] + [f"{Q}/paper/f2_sparse_target_{d}.json" for d in ("Beauty", "Toys", "Sports")] + [f"{Q}/paper/f2_layers.json", f"{Q}/paper/f2_hpg.json", f"{Q}/attn/SUMMARY_F2.json"],
+ "기준선 ETEGRec(공식 코드 945d000a 래퍼; bb4.py = encoder 4 + decoder 4 골격 일치 판)": [f"{Q}/ext/etegrec/{f}" for f in ("etg_lib.py", "run_etegrec.py", "eval_etegrec.py", "pretrain_rqvae.py", "bb4.py", "chk_data.py", "chk_eval.py", "mkq_etegrec.py", "official_sha256.json", "SPEC.md")],
+ "HGR + 토크나이저 공동 학습(ETEGRec 학습 틀에 HGR 생성기)": [f"{Q}/ext/etghgr/{f}" for f in ("hgr_model.py", "hgrj.py", "chk_port.py", "p_queue_hgrj.py", "p_queue_hgrj_tests.py")],
+ "심사 보완 분석(관계 유형 정의·기여 분해·Sports·공동 학습 집계)": [f"{Q}/motiv/defense_rel.py", f"{Q}/motiv/defense_etg.py", f"{Q}/motiv/defense_rel_agg.py", f"{Q}/motiv/defense_hgrj.py", f"{Q}/motiv/defense/FEEDBACK_PREP.md"] + [f"{Q}/motiv/defense/{k}_{d}.json" for k in ("rel", "etg", "hgrj") for d in ("Beauty", "Toys", "Sports")],
  "구현 점검": [f"{Q}/chk24_hpg.py", f"{Q}/chk24_hplayers.py", f"{Q}/chk24_hpl.py", f"{Q}/chk24_extra.py"],
 }
 GRF = sorted(p[len(GR) + 1:] for p in glob.glob(f"{GR}/genrec/**/*.py", recursive=True)) + sorted(p[len(GR) + 1:] for p in glob.glob(f"{GR}/scripts/*")) + ["configs/defaults.yaml"] + sorted(p[len(GR) + 1:] for p in glob.glob(f"{GR}/configs/v7/*.yaml"))
